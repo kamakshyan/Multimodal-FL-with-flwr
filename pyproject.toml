@@ -25,9 +25,9 @@ serverapp = "flower_tutorial.server_app:app"
 clientapp = "flower_tutorial.client_app:app"
 
 [tool.flwr.app.config]
-num-server-rounds = 20
+num-server-rounds = 50
 fraction-fit = 1
-local-epochs = 1
+local-epochs = 3
 
 [tool.flwr.federations]
 default = "local-simulation"

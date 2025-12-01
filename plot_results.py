@@ -14,12 +14,17 @@ ax1.set_ylabel('Loss', color=color)
 ax1.plot(df['round'], df['loss'], color=color, marker='o', label="Loss")
 ax1.tick_params(axis='y', labelcolor=color)
 
-# Plot Accuracy (Blue) on the same graph but different Y-axis
+# Plot Accuracy (Blue/Green) on the same graph but different Y-axis
 ax2 = ax1.twinx() 
-color = 'tab:blue'
-ax2.set_ylabel('Accuracy', color=color)
-ax2.plot(df['round'], df['accuracy'], color=color, marker='s', label="Accuracy")
-ax2.tick_params(axis='y', labelcolor=color)
+ax2.set_ylabel('Accuracy')
+ax2.plot(df['round'], df['global_accuracy'], color='tab:blue', marker='s', label="Global Accuracy")
+ax2.plot(df['round'], df['personalized_accuracy'], color='tab:green', marker='^', label="Personalized Accuracy")
+ax2.tick_params(axis='y')
+
+# Combine legends
+lines_1, labels_1 = ax1.get_legend_handles_labels()
+lines_2, labels_2 = ax2.get_legend_handles_labels()
+ax1.legend(lines_1 + lines_2, labels_1 + labels_2, loc="center right")
 
 # Add grid and title
 plt.title("Federated Learning Training Results")

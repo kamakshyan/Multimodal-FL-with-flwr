@@ -40,18 +40,40 @@ class FlowerClient(NumPyClient):
         return get_weights(self.net), len(self.trainloader.dataset), {"train_loss": train_loss}
 
     def evaluate(self, parameters, config):
+        # 1. Global Evaluation
         set_weights(self.net, parameters)
-        
-        # Updated to unpack 5 values instead of 2
         loss, accuracy, precision, recall, f1 = test(self.net, self.valloader, self.device)
         
-        # Return all metrics in the dictionary
-        return loss, len(self.valloader.dataset), {
-            "accuracy": accuracy,
-            "precision": precision,
-            "recall": recall,
-            "f1": f1
+        global_metrics = {
+            "global_accuracy": accuracy,
+            "global_precision": precision,
+            "global_recall": recall,
+            "global_f1": f1
         }
+
+        # 2. Personalization (Fine-tuning)
+        # Train the model on local data for 1 epoch (or more, could be config driven)
+        # We use the existing train function.
+        # Note: This modifies self.net in-place, which is fine because 
+        # evaluate() is typically the last step or weights are reset next time.
+        train(self.net, self.trainloader, epochs=1, device=self.device)
+
+        # 3. Personalized Evaluation
+        p_loss, p_accuracy, p_precision, p_recall, p_f1 = test(self.net, self.valloader, self.device)
+        
+        personalized_metrics = {
+            "personalized_accuracy": p_accuracy,
+            "personalized_precision": p_precision,
+            "personalized_recall": p_recall,
+            "personalized_f1": p_f1
+        }
+
+        # Merge metrics
+        metrics = {**global_metrics, **personalized_metrics}
+
+        # Return global loss (usually what we want to track for convergence) 
+        # and the combined metrics
+        return loss, len(self.valloader.dataset), metrics
 
 
 def client_fn(context: Context):

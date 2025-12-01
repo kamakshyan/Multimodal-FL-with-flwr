@@ -25,7 +25,7 @@ class SaveModelAndMetricsStrategy(FedAvg):
         # Add new columns to CSV header
         with open(CSV_FILE, "w", newline="") as f:
             writer = csv.writer(f)
-            writer.writerow(["round", "loss", "accuracy", "precision", "recall", "f1"])
+            writer.writerow(["round", "loss", "global_accuracy", "personalized_accuracy", "global_f1", "personalized_f1"])
 
     def aggregate_fit(self, server_round, results, failures):
         aggregated_parameters, aggregated_metrics = super().aggregate_fit(server_round, results, failures)
@@ -42,17 +42,17 @@ class SaveModelAndMetricsStrategy(FedAvg):
         loss, metrics = super().aggregate_evaluate(server_round, results, failures)
 
         if loss is not None and metrics is not None:
-            # Extract all metrics
-            accuracy = metrics.get("accuracy", 0)
-            precision = metrics.get("precision", 0)
-            recall = metrics.get("recall", 0)
-            f1 = metrics.get("f1", 0)
+            # Extract metrics
+            g_acc = metrics.get("global_accuracy", 0)
+            p_acc = metrics.get("personalized_accuracy", 0)
+            g_f1 = metrics.get("global_f1", 0)
+            p_f1 = metrics.get("personalized_f1", 0)
             
-            print(f"Round {server_round} - Loss: {loss:.4f} | Acc: {accuracy:.4f} | Prec: {precision:.4f} | Rec: {recall:.4f} | F1: {f1:.4f}")
+            print(f"Round {server_round} - Loss: {loss:.4f} | Global Acc: {g_acc:.4f} | Personal Acc: {p_acc:.4f}")
             
             with open(CSV_FILE, "a", newline="") as f:
                 writer = csv.writer(f)
-                writer.writerow([server_round, loss, accuracy, precision, recall, f1])
+                writer.writerow([server_round, loss, g_acc, p_acc, g_f1, p_f1])
         
         return loss, metrics
 
