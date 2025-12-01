@@ -14,12 +14,12 @@ from flwr.common import (
     Scalar
 )
 from flwr.server import ServerApp, ServerAppComponents, ServerConfig
-from flwr.server.strategy import FedAvg
+from flwr.server.strategy import FedAvg, FedProx
 from flower_tutorial.task import Net, get_weights
 
 CSV_FILE = "metrics.csv"
 
-class SaveModelAndMetricsStrategy(FedAvg):
+class SaveModelAndMetricsStrategy(FedProx):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Add new columns to CSV header
@@ -88,6 +88,7 @@ def server_fn(context: Context):
         min_available_clients=2,
         initial_parameters=parameters,
         evaluate_metrics_aggregation_fn=weighted_average,
+        proximal_mu=0.1,
     )
     
     config = ServerConfig(num_rounds=num_rounds)
